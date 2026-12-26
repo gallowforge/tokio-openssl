@@ -1,0 +1,19 @@
+name: proof
+on:
+  push:
+    branches: [proof-head]
+jobs:
+  clock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -q && sudo apt-get install -y -q faketime
+      - run: rustc --version && openssl version
+      - run: cargo generate-lockfile && cargo test --lib --no-run
+      - run: bash proof/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof-out
+          path: proof-out/
